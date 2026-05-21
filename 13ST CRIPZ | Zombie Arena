@@ -1,0 +1,88 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local CORRECT_KEY = "13stcripz"
+
+-- // MAIN SCRIPT FUNCTION
+local function StartMainScript()
+    local Window = Rayfield:CreateWindow({
+       Name = "13ST CRIPZ | Zombie Arena",
+       LoadingTitle = "Initializing 13ST Network...",
+       LoadingSubtitle = "by Lukx",
+       Theme = "DarkBlue",
+    })
+
+    local MainTab = Window:CreateTab("Main", "sword")
+    local MoveTab = Window:CreateTab("Movement", "move")
+
+    -- Auto Kill
+    MainTab:CreateToggle({
+       Name = "Auto Kill Zombies",
+       CurrentValue = false,
+       Callback = function(Value)
+          _G.AutoKill = Value
+          spawn(function()
+             while _G.AutoKill do
+                for _, v in pairs(workspace.Zombies:GetChildren()) do
+                   if v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
+                      v.Humanoid.Health = 0
+                   end
+                end
+                task.wait(0.5)
+             end
+          end)
+       end,
+    })
+
+    -- WalkSpeed
+    MoveTab:CreateSlider({
+       Name = "WalkSpeed",
+       Range = {16, 200},
+       Increment = 1,
+       CurrentValue = 16,
+       Callback = function(Value)
+          game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = Value
+       end,
+    })
+
+    -- Noclip
+    MoveTab:CreateToggle({
+       Name = "Noclip",
+       Callback = function(Value)
+          _G.Noclip = Value
+          game:GetService("RunService").Stepped:Connect(function()
+             if _G.Noclip then
+                for _, p in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+                   if p:IsA("BasePart") then p.CanCollide = false end
+                end
+             end
+          end)
+       end,
+    })
+end
+
+-- // KEY UI
+local KeyWindow = Rayfield:CreateWindow({
+   Name = "13ST CRIPZ | Access",
+   LoadingTitle = "Authentication Required",
+   Theme = "DarkBlue",
+})
+
+KeyWindow:CreateInput({
+    Name = "Enter Password",
+    PlaceholderText = "Input key here...",
+    RemoveTextAfterFocusLost = false,
+    Callback = function(Text)
+        if Text == CORRECT_KEY then
+            Rayfield:Destroy()
+            StartMainScript()
+        else
+            Rayfield:Notify({
+                Title = "Access Denied",
+                Content = "Invalid Key!",
+                Duration = 3,
+            })
+        end
+    end,
+})
+
+Rayfield:Load()
